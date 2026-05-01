@@ -1,0 +1,40 @@
+body {
+    background: #f8f9fa;
+    min-height: 100vh;
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app {
+    width: 100%;
+    max-width: 800px;
+    padding: 0 1.5rem;
+}
+
+textarea {
+    font-family: monospace;
+    height: 35vh;
+    resize: none;
+}
+
+.output-box {
+    font-family: monospace;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
+    padding: 1rem;
+
+    height: 35vh;
+    overflow-y: auto;
+
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.invalid-entry {
+    color: #dc3545;
+    font-weight: 500;
+}
