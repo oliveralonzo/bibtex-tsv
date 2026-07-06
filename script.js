@@ -2,6 +2,67 @@ function clean(s) {
     return (s || "").replace(/\n/g, " ").replace(/\t/g, " ").trim();
 }
 
+function removeCommentLines(text) {
+    return text
+        .split(/\r?\n/)
+        .filter(line => !line.trimStart().startsWith("%"))
+        .join("\n");
+}
+
+function filenameSafeTitle(title) {
+    const safeTitle = clean(title)
+        .replace(/[<>:"/\\|?*\x00-\x1F]/g, "-")
+        .replace(/\s+/g, " ")
+        .replace(/[ .]+$/g, "")
+        .trim();
+
+    if (!safeTitle) {
+        return "";
+    }
+
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i.test(safeTitle)) {
+        return `${safeTitle}_`;
+    }
+
+    return safeTitle;
+}
+
+function firstAuthorLastName(author) {
+    const firstAuthor = clean(author).split(/\s+and\s+/i)[0] || "";
+    const lastName = firstAuthor.includes(",")
+        ? firstAuthor.split(",")[0]
+        : firstAuthor.split(/\s+/).pop();
+
+    return clean(lastName).replace(/[{}]/g, "");
+}
+
+function filenameFromEntry(title, author, year) {
+    const lastName = firstAuthorLastName(author);
+    const cleanYear = clean(year);
+    const suffix = lastName && cleanYear ? ` (${lastName} ${cleanYear})` : "";
+
+    return filenameSafeTitle(`${title}${suffix}`);
+}
+
+function renderRows(rows) {
+    outputEl.replaceChildren();
+
+    rows.forEach((row, index) => {
+        if (index > 0) {
+            outputEl.appendChild(document.createElement("br"));
+        }
+
+        const el = row.invalid ? document.createElement("span") : document.createTextNode(row.raw);
+
+        if (row.invalid) {
+            el.className = "invalid-entry";
+            el.textContent = row.raw;
+        }
+
+        outputEl.appendChild(el);
+    });
+}
+
 function copyWithFeedback(text, btnId) {
     const btn = document.getElementById(btnId);
 
@@ -34,6 +95,7 @@ function convert() {
     text = text.replace(/"([\s\S]*?)"/g, (match, content) => {
         return `"${content.replace(/\s*\n\s*/g, ' ')}"`;
     });
+    text = removeCommentLines(text);
 
     if (!text.trim()) {
         outputEl.classList.remove("error-text");
@@ -62,27 +124,33 @@ function convert() {
 
             const venue = f.journal || f.booktitle || "";
             const url = f.url || f.doi || "";
+            const title = clean(f.title);
+            const author = clean(f.author);
+            const year = clean(f.year);
 
-            return [
-                clean(f.title),
-                clean(f.author),
+            const raw = [
+                title,
+                author,
                 clean(venue),
-                clean(f.year),
-                clean(url)
+                year,
+                clean(url),
+                filenameFromEntry(title, author, year),
+                clean(entryText)
             ].join("\t");
+
+            return { raw };
 
         } catch {
             const match = entryText.match(/@\w+\s*\{\s*([^,]+)/);
             const key = match ? match[1].trim() : "unknown";
 
-            return `<span class="invalid-entry">INVALID ENTRY (${key})</span>`;
+            return { raw: `INVALID ENTRY (${key})`, invalid: true };
         }
     });
     
-    const rendered = rows.join("<br>");
-    const raw = rows.join("\n");
+    const raw = rows.map(row => row.raw).join("\n");
 
-    outputEl.innerHTML = rendered;
+    renderRows(rows);
     outputEl.dataset.raw = raw;
 
     toggleOutputActions(raw);

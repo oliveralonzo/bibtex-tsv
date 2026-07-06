@@ -11,18 +11,21 @@ A lightweight web tool to convert BibTeX entries into TSV format for easy pastin
   - Venue (journal or booktitle)
   - Year
   - URL (or DOI fallback)
+  - Filename-safe title with first author and year
+  - BibTeX entry as a single-line final column
 - Outputs clean TSV (tab-separated values)
 - One-click copy to clipboard
 - Handles messy input from Google Sheets:
   - Removes wrapping quotes
   - Fixes doubled quotes (`""`)
   - Normalizes multiline quoted fields
+- Ignores lines that start with `%`
 - Per-entry error detection (invalid entries are flagged)
 
 ## Output Format
 
 ```
-Title    Authors    Venue    Year    URL
+Title    Authors    Venue    Year    URL    Filename    BibTeX
 ```
 
 Each entry is a new row, ready to paste directly into a spreadsheet.
@@ -52,7 +55,7 @@ Each entry is a new row, ready to paste directly into a spreadsheet.
 ### Output
 
 ```
-Ten myths of multimodal interaction    Oviatt, Sharon    Communications of the ACM    1999    https://doi.org/10.1145/319382.319398
+Ten myths of multimodal interaction    Oviatt, Sharon    Communications of the ACM    1999    https://doi.org/10.1145/319382.319398    Ten myths of multimodal interaction (Oviatt 1999)    @article{oviatt1999multimodal, author = {Oviatt, Sharon}, title = {Ten myths of multimodal interaction}, year = {1999}, journal = {Communications of the ACM}, url = {https://doi.org/10.1145/319382.319398} }
 ```
 
 ## Notes

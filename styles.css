@@ -28,10 +28,10 @@ textarea {
     padding: 1rem;
 
     height: 35vh;
-    overflow-y: auto;
+    overflow: auto;
 
-    white-space: pre-wrap;
-    word-break: break-word;
+    white-space: pre;
+    word-break: normal;
 }
 
 .invalid-entry {
